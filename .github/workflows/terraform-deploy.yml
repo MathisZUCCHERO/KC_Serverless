@@ -1,0 +1,57 @@
+name: Terraform Deploy
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-deploy
+  cancel-in-progress: false   # jamais deux déploiements en même temps
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_VERSION: "1.17.3"
+
+jobs:
+  deploy-dev:
+    name: Apply dev
+    runs-on: ubuntu-latest
+    environment: dev
+    defaults:
+      run:
+        working-directory: infra/foundation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - run: terraform init -input=false -backend-config=backends/dev.hcl
+      - run: terraform apply -input=false -auto-approve -lock-timeout=5m -var-file=dev.tfvars
+
+  deploy-prod:
+    name: Apply prod
+    needs: deploy-dev          # prod seulement si dev a réussi
+    runs-on: ubuntu-latest
+    environment: prod
+    defaults:
+      run:
+        working-directory: infra/foundation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOYER_SA }}
+      - run: terraform init -input=false -backend-config=backends/prod.hcl
+      - run: terraform apply -input=false -auto-approve -lock-timeout=5m -var-file=prod.tfvars
