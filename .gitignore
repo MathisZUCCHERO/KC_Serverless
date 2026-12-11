@@ -1,0 +1,181 @@
+# =====================================================================
+#  .gitignore — KC_Serverless (Terraform · GCP · Kubernetes/Helm)
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# Terraform
+# ---------------------------------------------------------------------
+# Dossiers de providers/modules téléchargés
+**/.terraform/
+.terraform/
+
+# Fichiers de state (contiennent souvent des secrets en clair)
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Logs de crash
+crash.log
+crash.*.log
+
+# Plans générés (`terraform plan -out=...`)
+*.tfplan
+*.plan
+tfplan
+
+# Overrides locaux
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Variables sensibles : on commit dev.tfvars / prod.tfvars (valeurs non secrètes),
+# on ignore tout ce qui contient des secrets
+*.secret.tfvars
+*.secrets.tfvars
+secrets.tfvars
+*.auto.tfvars
+*.auto.tfvars.json
+# Décommente si TOUS tes tfvars doivent rester locaux :
+# *.tfvars
+# *.tfvars.json
+
+# CLI config locale
+.terraformrc
+terraform.rc
+
+# NB : .terraform.lock.hcl DOIT être commité (versions des providers figées)
+
+# ---------------------------------------------------------------------
+# GCP / credentials
+# ---------------------------------------------------------------------
+# Clés de service account (on évite *.json global : ça casserait package.json etc.)
+*-key.json
+*_key.json
+*-sa.json
+*-credentials.json
+credentials*.json
+service-account*.json
+sa-*.json
+gcp-key*.json
+gcloud-key*.json
+application_default_credentials.json
+client_secret*.json
+.gcloud/
+.config/gcloud/
+
+# Clés et certificats en général
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+id_rsa*
+id_ed25519*
+*.gpg
+*.asc
+
+# ---------------------------------------------------------------------
+# Variables d'environnement
+# ---------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+*.env
+.envrc
+
+# ---------------------------------------------------------------------
+# Kubernetes / Helm
+# ---------------------------------------------------------------------
+kubeconfig
+kubeconfig*
+*.kubeconfig
+.kube/
+# Dépendances de charts téléchargées (`helm dependency build`)
+**/charts/*.tgz
+# Valeurs locales/secrètes
+values.local.yaml
+values-secret*.yaml
+*.secret.yaml
+secrets*.yaml
+!secrets.example.yaml
+
+# ---------------------------------------------------------------------
+# Serverless / builds de fonctions
+# ---------------------------------------------------------------------
+# Archives zip générées pour Cloud Functions / Cloud Run
+*.zip
+function-source*.zip
+dist/
+build/
+out/
+.serverless/
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.pnpm-store/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Go
+/bin/
+*.exe
+*.test
+*.out
+
+# ---------------------------------------------------------------------
+# Logs & fichiers temporaires
+# ---------------------------------------------------------------------
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# ---------------------------------------------------------------------
+# OS
+# ---------------------------------------------------------------------
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+# macOS
+.DS_Store
+.AppleDouble
+._*
+# Linux
+.directory
+.Trash-*
+
+# ---------------------------------------------------------------------
+# IDE / éditeurs
+# ---------------------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.iml
+*.sublime-workspace
+.history/
+/infra/foundation/.terraform/
