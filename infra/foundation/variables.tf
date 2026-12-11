@@ -7,7 +7,6 @@ variable "environment" {
   type        = string
   description = "Environment name"
 
-  # Refuse toute autre valeur : une faute de frappe est bloquée dès le plan
   validation {
     condition     = contains(["dev", "prod"], var.environment)
     error_message = "Must be 'dev' or 'prod'"
@@ -17,7 +16,7 @@ variable "environment" {
 variable "region" {
   type        = string
   description = "GCP region ressources"
-  default     = "europe-west1" # valeur utilisée si le tfvars ne la précise pas
+  default     = "europe-west1"
 }
 
 variable "subnet_cidr" {
