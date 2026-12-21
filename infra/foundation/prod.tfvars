@@ -1,3 +1,6 @@
 project_id  = "kc-serverless-cloudnative-prod"
 environment = "prod"
 subnet_cidr = "10.20.0.0/20"
+pods_cidr     = "10.21.0.0/16"
+services_cidr = "10.22.0.0/20"
+zone = "europe-west1-b"
