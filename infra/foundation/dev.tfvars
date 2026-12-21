@@ -8,3 +8,4 @@ eso_chart_version              = "3.0.0"   # from helm search
 github_repo_url                = "https://github.com/MathisZUCCHERO/KC_Serverless"
 arc_github_app_id              = "6326444"
 arc_github_app_installation_id = "195611086"
+arc_chart_version = "0.15.1"

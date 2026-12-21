@@ -64,3 +64,8 @@ variable "arc_private_key_secret_id" {
   description = "Secret Manager secret holding the GitHub App private key (created outside Terraform)"
   default     = "arc-github-app-private-key"
 }
+
+variable "arc_chart_version" {
+  type        = string
+  description = "Pinned version of both ARC charts (controller and scale set must match)"
+}
