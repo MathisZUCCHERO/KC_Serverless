@@ -21,7 +21,7 @@ Ruleset **Protect Main** (branche par défaut) :
 - status checks requis : `Format check`, `Plan (dev)`, `Plan (prod)`.
 
 Ruleset **Protect Release** (tags `refs/tags/v*`) : créer ou supprimer un tag `v*` est réservé aux admins du repo.
-Raison : sur un repo privé en GitHub Pro, les « required reviewers » d'environnement ne sont pas disponibles, donc la prod est protégée en limitant qui peut tagger.
+Raison donnée à la mise en place : sur un repo privé en GitHub Pro, les « required reviewers » d'environnement ne sont pas disponibles, donc la prod est protégée en limitant qui peut tagger. Le repo est aujourd'hui **public**, ce qui rend les reviewers d'environnement disponibles : voir [security.fr.md](docs/security.fr.md#points-ouverts-pour-léquipe).
 
 ### Auto-merge
 
