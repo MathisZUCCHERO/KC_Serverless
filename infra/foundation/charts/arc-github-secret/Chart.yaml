@@ -1,0 +1,4 @@
+apiVersion: v2
+name: arc-github-secret
+description: Syncs the ARC GitHub App credentials from Secret Manager into Kubernetes
+version: 0.1.0

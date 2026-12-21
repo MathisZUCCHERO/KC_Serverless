@@ -1,0 +1,41 @@
+name: runner-smoke-test
+
+# Manual trigger: choose the runner and the load without any push
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner to use
+        type: choice
+        options: [kc-runners, ubuntu-latest]
+        default: kc-runners
+      jobs:
+        description: Number of parallel jobs (scaling demo)
+        type: number
+        default: 1
+      duration:
+        description: Seconds each job keeps running
+        type: number
+        default: 60
+
+jobs:
+  # Builds the list [1, 2, ..., N] used as the matrix below
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.list }}
+    steps:
+      - id: matrix
+        run: echo "list=[$(seq -s, 1 ${{ inputs.jobs }})]" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    needs: plan
+    runs-on: ${{ inputs.runner }}
+    strategy:
+      matrix:
+        index: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - name: Where am I running?
+        run: |
+          echo "Job ${{ matrix.index }} on host: $(hostname)"
+          sleep ${{ inputs.duration }}

@@ -1,0 +1,5 @@
+projectId: ""
+appId: ""
+installationId: ""
+privateKeySecret: arc-github-app-private-key
+targetSecretName: arc-github-app
