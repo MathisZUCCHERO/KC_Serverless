@@ -2,7 +2,7 @@
 
 > English: [README.md](README.md)
 
-Stack Terraform de la base commune de chaque environnement : réseau, cluster GKE, External Secrets Operator et Actions Runner Controller. Un state par environnement. Détails : [docs/architecture.fr.md](../../docs/architecture.fr.md).
+Stack Terraform de la base commune de chaque environnement : réseau (les deux envs), cluster GKE, External Secrets Operator et Actions Runner Controller (prod uniquement, `enable_cluster`). Un state par environnement. Détails : [docs/architecture.fr.md](../../docs/architecture.fr.md).
 
 ## Fichiers
 
@@ -11,14 +11,15 @@ Stack Terraform de la base commune de chaque environnement : réseau, cluster GK
 | `version.tf` | Terraform `>= 1.9`, providers `google ~> 7.0`, `helm ~> 3.0` |
 | `backend.tf` | backend `gcs` vide, complété par `backends/<env>.hcl` |
 | `backends/dev.hcl`, `backends/prod.hcl` | bucket de state de l'env, préfixe `foundation` |
-| `providers.tf` | provider Google (projet, région) ; provider Helm connecté au cluster de cette stack avec un token Google court |
+| `providers.tf` | provider Google (projet, région) ; provider Helm connecté au cluster de cette stack avec un token Google court (`try()` : valeurs vides quand il n'y a pas de cluster) |
 | `variables.tf` | entrées (aucun secret parmi elles) |
 | `dev.tfvars`, `prod.tfvars` | valeurs par env : projet, CIDR, zone, versions de charts, IDs de la GitHub App |
 | `main.tf` | API Compute, VPC, subnet + plages `pods` / `services`, Cloud Router, Cloud NAT |
-| `gke.tf` | API GKE, SA des nodes, cluster zonal, node pools `system` et `runners` |
-| `eso.tf` | API Secret Manager, SA ESO + Workload Identity, release Helm ESO, release `arc-github-secret` |
-| `arc.tf` | releases Helm du controller ARC et du scale set `kc-runners` |
-| `output.tf` | `cluster_name` (utilisé par les scripts) |
+| `gke.tf` | API GKE, SA des nodes, cluster zonal, node pools `system` et `runners` (tout sauf l'API : `count` sur `enable_cluster`) |
+| `eso.tf` | API Secret Manager, SA ESO + Workload Identity, release Helm ESO, release `arc-github-secret` (tout sauf l'API : `count` sur `enable_cluster`) |
+| `arc.tf` | releases Helm du controller ARC et du scale set `kc-runners` (`count` sur `enable_cluster`) |
+| `output.tf` | `cluster_name` (utilisé par les scripts), `null` si `enable_cluster = false` |
+| `moved.tf` | blocs `moved` de `X` vers `X[0]` pour les 12 ressources qui ont reçu un `count` : un ancien state garde ses objets au lieu de les détruire et recréer. Supprimable une fois que chaque state a été appliqué avec |
 | `outputs.tf` | `vpc_id`, `subnet_id` |
 | `charts/arc-github-secret/` | chart Helm local : `ClusterSecretStore` + `ExternalSecret` pour les credentials ARC |
 | `.terraform.lock.hcl` | versions de providers figées (commité volontairement) |
@@ -39,6 +40,7 @@ Stack Terraform de la base commune de chaque environnement : réseau, cluster GK
 | `github_repo_url` | — | URL du repo | URL du repo |
 | `arc_github_app_id`, `arc_github_app_installation_id` | — | renseignés (IDs publics) | mêmes valeurs |
 | `arc_private_key_secret_id` | `arc-github-app-private-key` | défaut | défaut |
+| `enable_cluster` | — (obligatoire) | `false` | `true` |
 
 ## Utilisation
 
@@ -51,7 +53,9 @@ terraform validate
 terraform plan -var-file=dev.tfvars
 ```
 
-Avant le premier apply dans un projet, le secret `arc-github-app-private-key` doit exister avec une version (voir [security.fr.md](../../docs/security.fr.md#créer-ou-faire-tourner-la-clé)).
+Avec `enable_cluster = false`, le plan ne contient que les APIs et le réseau. Pour voir les ressources du cluster face au state dev : `terraform plan -var-file=dev.tfvars -var="enable_cluster=true"`.
+
+Avant le premier apply avec `enable_cluster = true` dans un projet, le secret `arc-github-app-private-key` doit exister avec une version (voir [security.fr.md](../../docs/security.fr.md#créer-ou-faire-tourner-la-clé)).
 
 ## Stack liée : `infra/access`
 

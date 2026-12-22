@@ -4,9 +4,9 @@
 
 Audience: new team members and the evaluator.
 
-> **Keep the defense diagram (draw.io) aligned with this page.** When a component changes here, update the diagram in the same PR.
+> **Keep the defense diagram [`diagrams/architecture.drawio`](diagrams/architecture.drawio) aligned with this page.** When a component changes here, update the diagram in the same PR. How to edit it: [diagrams/README.md](diagrams/README.md).
 
-This page describes what the Terraform code in `infra/` creates. Status of each part (merged, deployed): see the [README](../README.md#status-2026-12-21).
+This page describes what the Terraform code in `infra/` creates. Status of each part (merged, deployed): see the [README](../README.md#status-2026-12-22).
 
 ## 1. Overview
 
@@ -24,7 +24,7 @@ flowchart TB
     GCS["GCS bucket kc-serverless-cloudnative-ENV-tfstate"]
     SM["Secret Manager arc-github-app-private-key"]
     subgraph VPC["VPC kc-ENV-vpc - subnet kc-ENV-vpc-subnet - europe-west1"]
-      subgraph GKE["GKE kc-ENV-gke - europe-west1-b"]
+      subgraph GKE["GKE kc-prod-gke - prod only - europe-west1-b"]
         subgraph SYS["pool system - 1 x e2-medium"]
           ESO["external-secrets"]
           CTRL["ARC controller - arc-systems"]
@@ -59,6 +59,7 @@ There are two environments, each in its own GCP project with its own state bucke
 | State prefixes | `foundation`, `access` | `foundation`, `access` |
 | GitHub environment | `dev` | `prod` |
 | Region / zone | `europe-west1` / `europe-west1-b` | `europe-west1` / `europe-west1-b` |
+| GKE, ESO, ARC (`enable_cluster`) | no (`false`) | yes (`true`) |
 
 Resource names follow `kc-<env>-<name>` (`environment` can only be `dev` or `prod`, enforced by a `validation` block).
 
@@ -69,11 +70,13 @@ The state buckets are versioned, in `EUROPE-WEST1`, with uniform bucket-level ac
 | Stack | Content | Applied by |
 |---|---|---|
 | `infra/access` | APIs (IAM, IAM Credentials, STS, Resource Manager), WIF pool + OIDC provider, SA `gha-deployer`, its project roles, its access to the state bucket | a project owner, by hand |
-| `infra/foundation` | network, GKE, ESO, ARC | CI (`Terraform Deploy` on a tag), or `scripts/infra-up.ps1` |
+| `infra/foundation` | network in both envs; GKE, ESO, ARC in prod only (`enable_cluster`) | CI (`Terraform Deploy` on a tag), or `scripts/infra-up.ps1` |
 
 Each stack uses a `gcs` backend selected with `-backend-config=backends/<env>.hcl` and values from `<env>.tfvars`.
 
-In `infra/foundation`, the Helm provider connects to the cluster created in the same stack: endpoint and CA come from `google_container_cluster.main`, and authentication is the short-lived token of the current Google identity (`data.google_client_config.default`). No kubeconfig file is needed.
+In `infra/foundation`, the Helm provider connects to the cluster created in the same stack: endpoint and CA come from `google_container_cluster.main[0]`, and authentication is the short-lived token of the current Google identity (`data.google_client_config.default`). No kubeconfig file is needed. In dev there is no cluster: `try()` falls back to empty values, which is harmless because no Helm release exists there.
+
+The cluster and everything that runs in it (12 resources in `gke.tf`, `eso.tf`, `arc.tf`) have `count = var.enable_cluster ? 1 : 0`. `enable_cluster` has no default, so each `<env>.tfvars` states it: `false` in dev, `true` in prod. The APIs and the network have no `count` and exist in both environments. The output `cluster_name` is `null` when there is no cluster. `moved.tf` maps the old addresses (`X`) to the new ones (`X[0]`), so a state created before this change is not destroyed and recreated. See [ADR 0009](adr/0009-cluster-in-prod-only.md).
 
 ## 4. Network
 
@@ -92,7 +95,7 @@ The ranges do not overlap between environments, so a future peering or VPN stays
 
 ## 5. GKE
 
-Cluster `kc-<env>-gke`:
+Cluster `kc-<env>-gke`, created only when `enable_cluster = true` (prod):
 
 | Setting | Value | Why |
 |---|---|---|
@@ -186,6 +189,6 @@ All Terraform workflows run on `ubuntu-latest` and authenticate with WIF as the 
 
 - The `access` stack does not codify every role of `gha-deployer`: several were granted by hand. See [security.md](security.md#identities).
 - Budgets and the GitHub App private key are created outside Terraform.
-- Dev and prod both get a GKE cluster in the current code.
+- Cluster, ESO and ARC changes cannot be applied in dev before prod: dev has no cluster.
 - Both projects still have the auto-created `default` network, which is not managed by Terraform.
 - The runner image uses the `latest` tag; both charts are pinned.

@@ -13,7 +13,7 @@ Audience: contributors and the evaluator. This page describes the security **as 
 
 ## Identities
 
-Every identity below exists once per environment (`<env>` = `dev` or `prod`, `<project>` = `kc-serverless-cloudnative-<env>`).
+Every identity below exists once per environment (`<env>` = `dev` or `prod`, `<project>` = `kc-serverless-cloudnative-<env>`), except `kc-<env>-gke-nodes`, `kc-<env>-eso` and the Workload Identity binding: they are created only with the cluster, so in prod only (`enable_cluster`).
 
 | Identity | Used by | Role | Scope | Why | Defined in |
 |---|---|---|---|---|---|

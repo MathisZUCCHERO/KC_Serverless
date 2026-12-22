@@ -6,7 +6,7 @@ PowerShell scripts to start and stop an environment safely, so the team only pay
 
 | File | Role |
 |---|---|
-| `infra-up.ps1` | init, validate, plan, guarded apply of `infra/foundation`, then kubectl credentials and cluster health checks |
+| `infra-up.ps1` | init, validate, plan, guarded apply of `infra/foundation`, then kubectl credentials and cluster health checks (prod only: dev has no cluster) |
 | `infra-down.ps1` | plan -destroy, confirmed destroy with retries, then checks that nothing billable is left |
 | `infra-common.ps1` | shared helpers, dot-sourced by both scripts (not meant to be run directly) |
 

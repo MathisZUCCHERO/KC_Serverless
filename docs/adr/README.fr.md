@@ -15,3 +15,4 @@ Format : contexte, options, décision, conséquences. Une nouvelle décision pre
 | [0006](0006-deletion-protection-off.fr.md) | `deletion_protection = false` et `ignore_changes = [node_config]` sur le cluster | 2026-12-21 |
 | [0007](0007-keyless-ci-with-wif.fr.md) | CI sans clé avec Workload Identity Federation | 2026-12-11 |
 | [0008](0008-release-by-tag.fr.md) | Release par tag, prod protégée par un ruleset de tags | 2026-12-11 |
+| [0009](0009-cluster-in-prod-only.fr.md) | GKE, ESO et ARC en prod uniquement (`enable_cluster`) | 2026-12-22 |
