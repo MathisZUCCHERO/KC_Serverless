@@ -6,16 +6,20 @@ resource "google_project_service" "secretmanager" {
 
 # GCP identity used by the ESO pods (through Workload Identity)
 resource "google_service_account" "eso" {
+  count = var.enable_cluster ? 1 : 0
+
   account_id   = "kc-${var.environment}-eso"
   display_name = "External Secrets Operator (${var.environment})"
 }
 
 # Least privilege: ESO can read ONLY the ARC private key, not every secret of the project
 resource "google_secret_manager_secret_iam_member" "eso_arc_key" {
+  count = var.enable_cluster ? 1 : 0
+
   project   = var.project_id
   secret_id = var.arc_private_key_secret_id
   role      = "roles/secretmanager.secretAccessor"
-  member    = "serviceAccount:${google_service_account.eso.email}"
+  member    = "serviceAccount:${google_service_account.eso[0].email}"
 
   depends_on = [google_project_service.secretmanager]
 }
@@ -23,7 +27,9 @@ resource "google_secret_manager_secret_iam_member" "eso_arc_key" {
 # Workload Identity: the Kubernetes SA "external-secrets" (namespace "external-secrets")
 # is allowed to act as the GCP SA above
 resource "google_service_account_iam_member" "eso_workload_identity" {
-  service_account_id = google_service_account.eso.name
+  count = var.enable_cluster ? 1 : 0
+
+  service_account_id = google_service_account.eso[0].name
   role               = "roles/iam.workloadIdentityUser"
   member             = "serviceAccount:${var.project_id}.svc.id.goog[external-secrets/external-secrets]"
 
@@ -32,6 +38,8 @@ resource "google_service_account_iam_member" "eso_workload_identity" {
 
 # ESO itself, installed with Helm
 resource "helm_release" "eso" {
+  count = var.enable_cluster ? 1 : 0
+
   name             = "external-secrets"
   namespace        = "external-secrets"
   create_namespace = true
@@ -45,7 +53,7 @@ resource "helm_release" "eso" {
       name = "external-secrets"
       annotations = {
         # Link to the GCP SA: this is what makes Workload Identity work
-        "iam.gke.io/gcp-service-account" = google_service_account.eso.email
+        "iam.gke.io/gcp-service-account" = google_service_account.eso[0].email
       }
     }
     # Small explicit requests: the system node is sized for this
@@ -63,6 +71,8 @@ resource "helm_release" "eso" {
 
 # Our ESO objects (store + external secret) in the namespace where runners will live
 resource "helm_release" "arc_github_secret" {
+  count = var.enable_cluster ? 1 : 0
+
   name             = "arc-github-secret"
   namespace        = "arc-runners"
   create_namespace = true

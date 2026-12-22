@@ -7,18 +7,24 @@ resource "google_project_service" "container" {
 # Dedicated, least-privilege identity for the nodes
 # (instead of the default compute SA, which is project Editor)
 resource "google_service_account" "gke_nodes" {
+  count = var.enable_cluster ? 1 : 0
+
   account_id   = "kc-${var.environment}-gke-nodes"
   display_name = "GKE nodes (${var.environment})"
 }
 
 # Minimal role for nodes: write logs/metrics, pull images
 resource "google_project_iam_member" "gke_nodes_default" {
+  count = var.enable_cluster ? 1 : 0
+
   project = var.project_id
   role    = "roles/container.defaultNodeServiceAccount"
-  member  = "serviceAccount:${google_service_account.gke_nodes.email}"
+  member  = "serviceAccount:${google_service_account.gke_nodes[0].email}"
 }
 
 resource "google_container_cluster" "main" {
+  count = var.enable_cluster ? 1 : 0
+
   name     = "kc-${var.environment}-gke"
   location = var.zone # zonal cluster: a single zone, cheaper
 
@@ -27,7 +33,7 @@ resource "google_container_cluster" "main" {
   remove_default_node_pool = true
   initial_node_count       = 1
   node_config {
-    service_account = google_service_account.gke_nodes.email # even the temporary pool avoids the default SA
+    service_account = google_service_account.gke_nodes[0].email # even the temporary pool avoids the default SA
   }
 
   network    = google_compute_network.main.id
@@ -97,8 +103,10 @@ resource "google_container_cluster" "main" {
 # Hosts GKE system pods and the ARC controller/listener, which watch GitHub
 # for pending jobs and create runner pods in the runners pool.
 resource "google_container_node_pool" "system" {
+  count = var.enable_cluster ? 1 : 0
+
   name     = "system"
-  cluster  = google_container_cluster.main.id
+  cluster  = google_container_cluster.main[0].id
   location = var.zone
 
   node_count = 1 # fixed size, no autoscaling
@@ -112,7 +120,7 @@ resource "google_container_node_pool" "system" {
     machine_type    = "e2-medium" # 2 vCPU (shared), 2 GB; bump to e2-medium if pods stay Pending
     disk_type       = "pd-standard"
     disk_size_gb    = 30
-    service_account = google_service_account.gke_nodes.email
+    service_account = google_service_account.gke_nodes[0].email
     oauth_scopes    = ["https://www.googleapis.com/auth/cloud-platform"] # access is restricted by IAM, not scopes
 
     labels = {
@@ -128,8 +136,10 @@ resource "google_container_node_pool" "system" {
 
 # --- Runners pool: scales 0 -> N with CI demand -----------------------------
 resource "google_container_node_pool" "runners" {
+  count = var.enable_cluster ? 1 : 0
+
   name     = "runners"
-  cluster  = google_container_cluster.main.id
+  cluster  = google_container_cluster.main[0].id
   location = var.zone
 
   # Cluster Autoscaler: adds nodes when runner pods are Pending,
@@ -149,7 +159,7 @@ resource "google_container_node_pool" "runners" {
     spot            = true            # much cheaper; a preempted job can be re-run
     disk_type       = "pd-standard"
     disk_size_gb    = 50 # runner images are large
-    service_account = google_service_account.gke_nodes.email
+    service_account = google_service_account.gke_nodes[0].email
     oauth_scopes    = ["https://www.googleapis.com/auth/cloud-platform"]
 
     labels = {

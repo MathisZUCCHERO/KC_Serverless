@@ -69,3 +69,9 @@ variable "arc_chart_version" {
   type        = string
   description = "Pinned version of both ARC charts (controller and scale set must match)"
 }
+
+variable "enable_cluster" {
+  type        = bool
+  description = "Create GKE, ESO and ARC (true in prod only: runners live in prod)"
+  # No default on purpose: each env must state it explicitly
+}
