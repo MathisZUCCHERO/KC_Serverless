@@ -62,5 +62,6 @@ resource "helm_release" "arc_runner_set" {
     helm_release.arc_controller,    # ARC CRDs and controller first
     helm_release.arc_github_secret, # GitHub credentials synced by ESO
     google_container_node_pool.runners,
+    google_compute_router_nat.main,
   ]
 }
