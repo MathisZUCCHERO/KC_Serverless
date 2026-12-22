@@ -80,5 +80,6 @@ resource "helm_release" "arc_github_secret" {
   depends_on = [
     helm_release.eso,
     google_secret_manager_secret_iam_member.eso_arc_key,
+    google_compute_router_nat.main,
   ]
 }
