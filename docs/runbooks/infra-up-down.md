@@ -2,7 +2,7 @@
 
 > Français : [infra-up-down.fr.md](infra-up-down.fr.md)
 
-Audience: every team member. Scripts: `scripts/infra-up.ps1`, `scripts/infra-down.ps1` (shared helpers in `scripts/infra-common.ps1`). They work on the `infra/foundation` stack only.
+Audience: every team member. Scripts: `scripts/infra-up.ps1`, `scripts/infra-down.ps1` (shared helpers in `scripts/infra-common.ps1`). They work on the `infra/foundation` stack only. In dev it holds the network only; the cluster exists in prod only (`enable_cluster`).
 
 **Rule: start in the morning, stop when you leave.** Only the state bucket stays after `infra-down`.
 
@@ -42,7 +42,7 @@ What it does:
    - any **replace or delete**: stops, unless `-AllowReplace`;
    - otherwise asks for confirmation and applies **that exact plan**.
 4. On failure: retries transient errors (429, 5xx, timeouts, GKE operation in progress), repairs a crashed provider, offers to release a stale lock **only if it is yours**. Each attempt re-plans.
-5. `gcloud container clusters get-credentials`, waits for all nodes `Ready`, shows `kubectl get nodes -L pool`, lists Pending pods.
+5. If the env has a cluster (prod): `gcloud container clusters get-credentials`, waits for all nodes `Ready`, shows `kubectl get nodes -L pool`, lists Pending pods. In dev, `cluster_name` is `null`: the script prints `No cluster_name output: skipping cluster checks.` and stops there.
 
 ## infra-down.ps1
 

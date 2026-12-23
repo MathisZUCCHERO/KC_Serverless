@@ -6,7 +6,7 @@ Scripts PowerShell pour démarrer et arrêter un environnement en sécurité, af
 
 | Fichier | Rôle |
 |---|---|
-| `infra-up.ps1` | init, validate, plan, apply protégé de `infra/foundation`, puis credentials kubectl et health checks du cluster |
+| `infra-up.ps1` | init, validate, plan, apply protégé de `infra/foundation`, puis credentials kubectl et health checks du cluster (prod uniquement : dev n'a pas de cluster) |
 | `infra-down.ps1` | plan -destroy, destroy confirmé avec retries, puis vérifie qu'il ne reste rien de facturable |
 | `infra-common.ps1` | helpers partagés, dot-sourcés par les deux scripts (pas fait pour être lancé seul) |
 

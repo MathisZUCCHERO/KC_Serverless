@@ -1,5 +1,7 @@
 # --- ARC controller: one per cluster, lands on the system pool (no toleration)
 resource "helm_release" "arc_controller" {
+  count = var.enable_cluster ? 1 : 0
+
   name             = "arc"
   namespace        = "arc-systems"
   create_namespace = true
@@ -16,6 +18,8 @@ resource "helm_release" "arc_controller" {
 
 # --- Runner scale set: the release name is the `runs-on` label -------------
 resource "helm_release" "arc_runner_set" {
+  count = var.enable_cluster ? 1 : 0
+
   name             = "kc-runners" # workflows use: runs-on: kc-runners
   namespace        = "arc-runners"
   create_namespace = true

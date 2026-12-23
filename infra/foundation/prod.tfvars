@@ -9,3 +9,4 @@ github_repo_url                = "https://github.com/MathisZUCCHERO/KC_Serverles
 arc_github_app_id              = "6326444"
 arc_github_app_installation_id = "195611086"
 arc_chart_version              = "0.15.1"
+enable_cluster                 = true # GKE, ESO and ARC are created in prod

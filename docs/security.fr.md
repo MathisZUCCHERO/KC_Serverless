@@ -13,7 +13,7 @@ Public : contributeurs et évaluateur. Cette page décrit la sécurité **telle 
 
 ## Identités
 
-Chaque identité ci-dessous existe une fois par environnement (`<env>` = `dev` ou `prod`, `<project>` = `kc-serverless-cloudnative-<env>`).
+Chaque identité ci-dessous existe une fois par environnement (`<env>` = `dev` ou `prod`, `<project>` = `kc-serverless-cloudnative-<env>`), sauf `kc-<env>-gke-nodes`, `kc-<env>-eso` et le binding Workload Identity : ils ne sont créés qu'avec le cluster, donc en prod uniquement (`enable_cluster`).
 
 | Identité | Utilisée par | Rôle | Portée | Pourquoi | Défini dans |
 |---|---|---|---|---|---|

@@ -15,3 +15,4 @@ Format: context, options, decision, consequences. A new decision gets the next n
 | [0006](0006-deletion-protection-off.md) | `deletion_protection = false` and `ignore_changes = [node_config]` on the cluster | 2026-12-21 |
 | [0007](0007-keyless-ci-with-wif.md) | Keyless CI with Workload Identity Federation | 2026-12-11 |
 | [0008](0008-release-by-tag.md) | Release by tag, prod gated by a tag ruleset | 2026-12-11 |
+| [0009](0009-cluster-in-prod-only.md) | GKE, ESO and ARC in prod only (`enable_cluster`) | 2026-12-22 |

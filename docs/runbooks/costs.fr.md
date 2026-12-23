@@ -8,13 +8,15 @@ Public : toute l'équipe. Le projet tourne sur des crédits gratuits : le but es
 
 | Ressource | Quand ça coûte | Notes |
 |---|---|---|
-| Frais de gestion du cluster GKE | tant que le cluster existe | Google offre un free tier pour un cluster zonal par compte de facturation, voir [tarifs GKE](https://cloud.google.com/kubernetes-engine/pricing). Avec dev et prod allumés ensemble, deux clusters se le partagent |
+| Frais de gestion du cluster GKE | tant que le cluster existe | Google offre un free tier pour un cluster zonal par compte de facturation, voir [tarifs GKE](https://cloud.google.com/kubernetes-engine/pricing). Seule la prod a un cluster (`enable_cluster`) |
 | Node `system` : 1 x `e2-medium` + 30 GB `pd-standard` | tant que le cluster existe | fixe, toujours allumé |
 | Nodes `runners` : `e2-standard-2` **Spot** + 50 GB `pd-standard` | uniquement pendant des jobs CI sur `kc-runners` | 0 node au repos, 3 max |
 | Cloud NAT | tant que le NAT existe, plus le trafic traité | logs limités aux erreurs |
 | Google Managed Prometheus | par échantillon de métrique ingéré | activé sur le cluster |
 | Cloud Logging | au-delà de la part gratuite | |
 | Bucket de state (GCS), Secret Manager | toujours | quasi nul |
+
+Les lignes GKE (cluster, nodes, Managed Prometheus) ne concernent que la prod. Dev ne contient que le réseau : Cloud NAT est son coût principal.
 
 Les prix changent : utiliser le [Google Cloud pricing calculator](https://cloud.google.com/products/calculator) plutôt que des chiffres figés dans cette page.
 

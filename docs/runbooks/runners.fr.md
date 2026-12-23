@@ -15,7 +15,7 @@ Ces workflows utilisent donc toujours `runs-on: ubuntu-latest`. Seuls les autres
 
 ## Vérifier qu'ARC est en bonne santé
 
-Le cluster doit être démarré (`.\scripts\infra-up.ps1`) et kubectl pointé dessus (le script fait le `get-credentials`).
+Les runners vivent en prod uniquement (dev n'a pas de cluster). Le cluster prod doit être démarré (CI sur un tag, ou `.\scripts\infra-up.ps1 -Env prod`) et kubectl pointé dessus : le script fait le `get-credentials`, sinon lancer `gcloud container clusters get-credentials kc-prod-gke --zone=europe-west1-b --project=kc-serverless-cloudnative-prod`.
 
 ```powershell
 # Controller + listener, sur le pool system
@@ -65,7 +65,7 @@ Ce qui est prévu : les workflows hors foundation utilisent `runs-on: ${{ inputs
 
 | Symptôme | Cause | Commande |
 |---|---|---|
-| Job bloqué sur « Waiting for a runner to pick up this job » | cluster éteint, ou listener arrêté | `kubectl get pods -n arc-systems` ; si le cluster est éteint : `.\scripts\infra-up.ps1`, ou relancer le job sur `ubuntu-latest` |
+| Job bloqué sur « Waiting for a runner to pick up this job » | cluster éteint, ou listener arrêté | `kubectl get pods -n arc-systems` ; si le cluster est éteint : `.\scripts\infra-up.ps1 -Env prod`, ou relancer le job sur `ubuntu-latest` |
 | Pareil, avec ARC en bonne santé | `runs-on` ne correspond pas au nom du scale set | le label doit être exactement `kc-runners` (nom de la release Helm) |
 | Pod listener absent ou en crash | Secret `arc-github-app` absent ou faux | `kubectl describe externalsecret arc-github-app -n arc-runners`, puis `kubectl logs -n arc-systems deploy/arc-gha-rs-controller` |
 | ExternalSecret non synchronisé (`SecretSyncedError`) | ESO ne peut pas lire Secret Manager : secret absent, aucune version, ou binding IAM manquant | `gcloud secrets versions list arc-github-app-private-key --project=kc-serverless-cloudnative-<env>`, `kubectl logs -n external-secrets deploy/external-secrets` |

@@ -15,7 +15,7 @@ So these workflows always use `runs-on: ubuntu-latest`. Only other workflows may
 
 ## Check that ARC is healthy
 
-The cluster must be up (`.\scripts\infra-up.ps1`) and kubectl pointed at it (the script does `get-credentials`).
+The runners live in prod only (dev has no cluster). The prod cluster must be up (CI on a tag, or `.\scripts\infra-up.ps1 -Env prod`) and kubectl pointed at it: the script does `get-credentials`, otherwise run `gcloud container clusters get-credentials kc-prod-gke --zone=europe-west1-b --project=kc-serverless-cloudnative-prod`.
 
 ```powershell
 # Controller + listener, on the system pool
@@ -65,7 +65,7 @@ What is planned: non-foundation workflows use `runs-on: ${{ inputs.runner || var
 
 | Symptom | Cause | Command |
 |---|---|---|
-| Job stuck on "Waiting for a runner to pick up this job" | cluster down, or listener not running | `kubectl get pods -n arc-systems`; if the cluster is down: `.\scripts\infra-up.ps1`, or re-run the job on `ubuntu-latest` |
+| Job stuck on "Waiting for a runner to pick up this job" | cluster down, or listener not running | `kubectl get pods -n arc-systems`; if the cluster is down: `.\scripts\infra-up.ps1 -Env prod`, or re-run the job on `ubuntu-latest` |
 | Same, with ARC healthy | `runs-on` does not match the scale set name | the label must be exactly `kc-runners` (name of the Helm release) |
 | Listener pod missing or crashing | Secret `arc-github-app` missing or wrong | `kubectl describe externalsecret arc-github-app -n arc-runners`, then `kubectl logs -n arc-systems deploy/arc-gha-rs-controller` |
 | ExternalSecret not synced (`SecretSyncedError`) | ESO cannot read Secret Manager: secret missing, no version, or IAM binding missing | `gcloud secrets versions list arc-github-app-private-key --project=kc-serverless-cloudnative-<env>`, `kubectl logs -n external-secrets deploy/external-secrets` |
